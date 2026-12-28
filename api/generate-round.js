@@ -3,39 +3,25 @@
 
 const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
-const RESPONSE_SCHEMA = {
-  type: "OBJECT",
-  properties: {
-    categories: {
-      type: "ARRAY",
-      description: "Exactly 6 categories in this exact order: movies, sports, songs, general, history, who",
-      items: {
-        type: "OBJECT",
-        properties: {
-          id: {
-            type: "STRING",
-            enum: ["movies", "sports", "songs", "general", "history", "who"]
-          },
-          questions: {
-            type: "ARRAY",
-            description: "Exactly 5 questions scored 100, 200, 300, 400, 500 escalating sharply in difficulty",
-            items: {
-              type: "OBJECT",
-              properties: {
-                score: { type: "INTEGER", enum: [100, 200, 300, 400, 500] },
-                q: { type: "STRING" },
-                a: { type: "STRING" },
-                note: { type: "STRING" }
-              },
-              required: ["score", "q", "a", "note"]
-            }
-          }
-        },
-        required: ["id", "questions"]
-      }
-    }
-  },
-  required: ["categories"]
+const CATEGORY_CATALOG = {
+  movies: "أفلام مصرية (Egyptian cinema: classics, 2000s/2010s hits, directors, writers, character names)",
+  sports: "رياضة (Egyptian & global football, Olympics, historic records, AFCON, Champions League)",
+  songs: "أغاني مصرية (STRICTLY Egyptian singers, lyricists, and composers — no Lebanese/Syrian artists)",
+  general: "معلومات عامة (Science, geography, chemistry, nature, world records)",
+  history: "تاريخ حديث (Egyptian & world modern history, 19th-21st century treaties, leaders, revolutions, events)",
+  who: "أنا مين؟ (First-person riddle clues ending with 'أنا مين؟' about Egyptian & world figures)",
+  series: "مسلسلات مصرية (Egyptian Ramadan classics, iconic characters, directors, writers, actors)",
+  quotes: "إفيهات وكوميديا (Famous Egyptian movie & TV quotes — ask which movie/character said it)",
+  cartoons: "كرتون وذكريات طفولة (Spacetoon, Arabic-dubbed 2000s cartoons, childhood nostalgia in Egypt)",
+  ads: "إعلانات وتليفزيون قديم (Classic Egyptian Ramadan ads, jingles, retro TV shows and hosts)",
+  hollywood: "أفلام ومسلسلات أجنبي (Hollywood blockbusters, Netflix hits, Oscars, directors, iconic characters)",
+  gaming: "ألعاب وتكنولوجيا (PlayStation, FIFA, GTA, Minecraft, apps, phones, tech history)",
+  food: "أكل ومطابخ العالم (Dish origins, ingredients, Egyptian street food, global cuisine)",
+  brands: "براندات ولوجوهات (Famous Egyptian & global brands, slogans, founders, logo colors/shapes)",
+  capitals: "عواصم وجغرافيا (World capitals, rivers, landmarks, borders, tricky geography facts)",
+  science: "علوم وفضاء (Space, planets, human body, physics, chemistry, famous inventions)",
+  ancient: "تاريخ قديم وفراعنة (Ancient Egypt, pyramids, pharaohs, museums, ancient civilizations)",
+  proverbs: "أمثال شعبية (Finish the classic Egyptian proverb or explain its meaning)"
 };
 
 module.exports = async function handler(req, res) {
@@ -52,8 +38,52 @@ module.exports = async function handler(req, res) {
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
-    const usedQuestions = Array.isArray(body.usedQuestions) ? body.usedQuestions.slice(-180) : [];
+    const usedQuestions = Array.isArray(body.usedQuestions) ? body.usedQuestions.slice(-220) : [];
     const roundNumber = Number(body.roundNumber) || 2;
+
+    const requestedIds = Array.isArray(body.categories) && body.categories.length > 0
+      ? body.categories.filter((id) => Object.prototype.hasOwnProperty.call(CATEGORY_CATALOG, id))
+      : ["movies", "sports", "songs", "general", "history", "who"];
+
+    if (requestedIds.length === 0) {
+      return res.status(400).json({ error: "No valid text categories requested." });
+    }
+
+    const responseSchema = {
+      type: "OBJECT",
+      properties: {
+        categories: {
+          type: "ARRAY",
+          description: `Exactly ${requestedIds.length} categories matching these IDs: ${requestedIds.join(", ")}`,
+          items: {
+            type: "OBJECT",
+            properties: {
+              id: { type: "STRING", enum: requestedIds },
+              questions: {
+                type: "ARRAY",
+                description: "Exactly 5 questions scored 100, 200, 300, 400, 500 escalating sharply in difficulty",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    score: { type: "INTEGER", enum: [100, 200, 300, 400, 500] },
+                    q: { type: "STRING" },
+                    a: { type: "STRING" },
+                    note: { type: "STRING" }
+                  },
+                  required: ["score", "q", "a", "note"]
+                }
+              }
+            },
+            required: ["id", "questions"]
+          }
+        }
+      },
+      required: ["categories"]
+    };
+
+    const catListText = requestedIds
+      .map((id, i) => `${i + 1}. "${id}" — ${CATEGORY_CATALOG[id]}`)
+      .join("\n");
 
     const avoidBlock = usedQuestions.length
       ? `\nDO NOT repeat or closely paraphrase ANY of these previously used questions or answers:\n- ${usedQuestions.join("\n- ")}\n`
@@ -61,13 +91,8 @@ module.exports = async function handler(req, res) {
 
     const prompt = `You are writing Round ${roundNumber} of an Egyptian Arabic Jeopardy game for smart Egyptian adults aged 22-25.
 
-Generate EXACTLY 30 brand-new, 100% factually accurate questions across these 6 category IDs (5 questions per category, scored 100, 200, 300, 400, 500):
-1. "movies" — أفلام مصرية (Egyptian cinema: classics, 2000s/2010s hits, directors, writers, character names)
-2. "sports" — رياضة (Egyptian & global football, Olympics, historic records, AFCON, Champions League)
-3. "songs" — أغاني مصرية (STRICTLY Egyptian singers, lyricists, and composers — no Lebanese/Syrian artists)
-4. "general" — معلومات عامة (Science, geography, chemistry, nature, world records)
-5. "history" — تاريخ حديث (Egyptian & world modern history, 19th-21st century treaties, leaders, revolutions, events)
-6. "who" — أنا مين؟ (First-person riddle clues ending with "أنا مين؟" about Egyptian & world figures)
+Generate EXACTLY ${requestedIds.length * 5} brand-new, 100% factually accurate questions across ONLY these category IDs (5 questions per category, scored 100, 200, 300, 400, 500):
+${catListText}
 
 STRICT RULES:
 - Write EVERY question ("q"), answer ("a"), and short fun-fact note ("note") in natural, crisp Egyptian Arabic (عامية مصرية).
@@ -75,8 +100,8 @@ STRICT RULES:
 - DIFFICULTY SCALING MUST BE STRICT:
   - 100: Easy, instantly known by most Egyptians aged 22-25.
   - 200: Moderate-easy, well-known with a slight twist.
-  - 300: Medium, requires real general knowledge or cinema/sports/music familiarity.
-  - 400: Hard! Never put easy questions at 400. Ask about writers, directors, specific historic records, composers, lyricists, or lesser-known milestones.
+  - 300: Medium, requires real general knowledge or pop-culture familiarity.
+  - 400: Hard! Never put easy questions at 400. Ask about writers, directors, specific historic records, composers, lyricists, exact years, or lesser-known milestones.
   - 500: Very hard! Championship-level trivia for 22-25 year olds (still fair and indisputable).
 - Keep answers concise (1 to 5 words) and notes to 1 short sentence.
 ${avoidBlock}`;
@@ -91,7 +116,7 @@ ${avoidBlock}`;
           generationConfig: {
             temperature: 0.75,
             responseMimeType: "application/json",
-            responseSchema: RESPONSE_SCHEMA
+            responseSchema
           }
         })
       }
@@ -113,14 +138,13 @@ ${avoidBlock}`;
     }
 
     const parsed = JSON.parse(rawText);
-    const validIds = ["movies", "sports", "songs", "general", "history", "who"];
     const validScores = [100, 200, 300, 400, 500];
 
-    if (!Array.isArray(parsed.categories) || parsed.categories.length !== 6) {
+    if (!Array.isArray(parsed.categories)) {
       return res.status(502).json({ error: "Invalid category structure returned by Gemini." });
     }
 
-    const sanitized = validIds.map((id) => {
+    const sanitized = requestedIds.map((id) => {
       const found = parsed.categories.find((c) => c.id === id);
       if (!found || !Array.isArray(found.questions)) {
         throw new Error(`Missing category: ${id}`);
