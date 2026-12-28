@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>جيبوردي مصر — الجولة التالتة</title>
+  <title>جيبوردي مصر — Round 1</title>
   <style>
     :root {
-      --bg-deep: #050a24;
-      --bg-mid: #0b1647;
-      --bg-card: #0e226b;
-      --bg-card-hover: #17349b;
-      --bg-answered: #091130;
+      --bg-deep: #24050a;
+      --bg-mid: #4e0e18;
+      --bg-card: #701423;
+      --bg-card-hover: #961b2f;
+      --bg-answered: #24070c;
       --gold: #f5c542;
       --gold-bright: #ffe072;
       --gold-dim: #b88e1d;
-      --team1: #38bdf8;
-      --team1-bg: rgba(56, 189, 248, 0.14);
-      --team2: #fb7185;
-      --team2-bg: rgba(251, 113, 133, 0.14);
+      --team1: #f87171;
+      --team1-bg: rgba(239, 68, 68, 0.16);
+      --team2: #60a5fa;
+      --team2-bg: rgba(59, 130, 246, 0.16);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --success: #22c55e;
@@ -36,14 +36,47 @@
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      background:
-        radial-gradient(circle at 20% 0%, rgba(37, 99, 235, 0.22), transparent 45%),
-        radial-gradient(circle at 80% 100%, rgba(245, 197, 66, 0.12), transparent 40%),
-        linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 55%, #070e2e 100%);
       color: var(--text-main);
       font-family: var(--font-ar);
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
+      transition: background 0.45s ease;
+    }
+
+    body.turn-team1 {
+      --bg-deep: #24050a;
+      --bg-mid: #4e0e18;
+      --bg-card: #701423;
+      --bg-card-hover: #991b2e;
+      --bg-answered: #24070c;
+      --cat-top: #7f1d1d;
+      --cat-bot: #450a0a;
+      --cell-top: #8b1e2e;
+      --front-top: #7f1d1d;
+      --front-mid: #4a0a12;
+      --front-bot: #2b0509;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(239, 68, 68, 0.28), transparent 48%),
+        radial-gradient(circle at 80% 100%, rgba(245, 197, 66, 0.12), transparent 42%),
+        linear-gradient(160deg, #210408 0%, #470c14 55%, #1c0407 100%);
+    }
+
+    body.turn-team2 {
+      --bg-deep: #050a24;
+      --bg-mid: #0b1a52;
+      --bg-card: #0e2878;
+      --bg-card-hover: #1a3fb0;
+      --bg-answered: #081233;
+      --cat-top: #1d4ed8;
+      --cat-bot: #0b1c5a;
+      --cell-top: #1d4ed8;
+      --front-top: #1e40af;
+      --front-mid: #0d1f5c;
+      --front-bot: #07123b;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(59, 130, 246, 0.30), transparent 48%),
+        radial-gradient(circle at 80% 100%, rgba(245, 197, 66, 0.12), transparent 42%),
+        linear-gradient(160deg, #050a24 0%, #0d2163 55%, #060f33 100%);
     }
 
     button, input {
@@ -86,13 +119,61 @@
 
     .team-panel.team1 {
       background: var(--team1-bg);
-      border-color: rgba(56, 189, 248, 0.4);
+      border-color: rgba(239, 68, 68, 0.42);
     }
 
     .team-panel.team2 {
       background: var(--team2-bg);
-      border-color: rgba(251, 113, 133, 0.4);
+      border-color: rgba(59, 130, 246, 0.42);
     }
+
+    body.turn-team1 .team-panel.team1 {
+      border-color: #f87171;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.55);
+      background: rgba(239, 68, 68, 0.24);
+    }
+
+    body.turn-team2 .team-panel.team2 {
+      border-color: #60a5fa;
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.55);
+      background: rgba(59, 130, 246, 0.24);
+    }
+
+    .turn-dot {
+      display: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-left: 5px;
+      vertical-align: middle;
+      animation: pulseTurn 1.2s ease-in-out infinite;
+    }
+
+    .team1 .turn-dot { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+    .team2 .turn-dot { background: #3b82f6; box-shadow: 0 0 8px #3b82f6; }
+
+    body.turn-team1 .team1 .turn-dot,
+    body.turn-team2 .team2 .turn-dot {
+      display: inline-block;
+    }
+
+    @keyframes pulseTurn {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.6; }
+    }
+
+    .turn-pill {
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      white-space: nowrap;
+    }
+
+    body.turn-team1 .turn-pill { background: rgba(220, 38, 38, 0.72); border-color: #fca5a5; }
+    body.turn-team2 .turn-pill { background: rgba(37, 99, 235, 0.72); border-color: #93c5fd; }
 
     .team-panel.active-flash {
       transform: scale(1.03);
@@ -158,13 +239,15 @@
     }
 
     .team1 .add-score-btn {
-      background: linear-gradient(135deg, #7dd3fc, #0ea5e9);
-      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+      background: linear-gradient(135deg, #fca5a5, #dc2626);
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.4);
+      color: #fff;
     }
 
     .team2 .add-score-btn {
-      background: linear-gradient(135deg, #fda4af, #f43f5e);
-      box-shadow: 0 4px 14px rgba(244, 63, 94, 0.35);
+      background: linear-gradient(135deg, #93c5fd, #2563eb);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+      color: #fff;
     }
 
     .add-score-btn:hover:not(:disabled) {
@@ -273,7 +356,8 @@
     }
 
     .cat-header {
-      background: linear-gradient(180deg, #132a7d 0%, #0b1c5a 100%);
+      background: linear-gradient(180deg, var(--cat-top) 0%, var(--cat-bot) 100%);
+      transition: background 0.45s ease;
       border: 1.5px solid var(--gold-dim);
       border-radius: 10px;
       padding: clamp(6px, 0.9vh, 10px) 4px;
@@ -308,7 +392,7 @@
       min-height: clamp(48px, 9.5vh, 80px);
       border-radius: 10px;
       border: 1.5px solid rgba(245, 197, 66, 0.35);
-      background: linear-gradient(155deg, #122c87 0%, var(--bg-card) 100%);
+      background: linear-gradient(155deg, var(--cell-top) 0%, var(--bg-card) 100%);
       color: var(--gold);
       font-size: clamp(1.05rem, 2vw, 1.65rem);
       font-weight: 900;
@@ -326,7 +410,7 @@
 
     .q-cell:hover:not(:disabled) {
       transform: translateY(-4px) scale(1.03);
-      background: linear-gradient(155deg, #1d41c2 0%, var(--bg-card-hover) 100%);
+      background: linear-gradient(155deg, var(--bg-card-hover) 0%, var(--bg-card) 100%);
       border-color: var(--gold-bright);
       box-shadow: 0 12px 26px rgba(245, 197, 66, 0.25), 0 0 18px rgba(59, 130, 246, 0.45);
       z-index: 2;
@@ -359,15 +443,27 @@
     }
 
     .q-cell.answered.won-team1 .answered-badge {
-      background: rgba(56, 189, 248, 0.18);
-      color: var(--team1);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
     }
 
     .q-cell.answered.won-team2 .answered-badge {
-      background: rgba(251, 113, 133, 0.18);
-      color: var(--team2);
-      border: 1px solid rgba(251, 113, 133, 0.35);
+      background: rgba(59, 130, 246, 0.22);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+    }
+
+    .q-cell.answered.wrong-team1 .answered-badge {
+      background: rgba(239, 68, 68, 0.12);
+      color: #f87171;
+      border: 1px dashed rgba(239, 68, 68, 0.38);
+    }
+
+    .q-cell.answered.wrong-team2 .answered-badge {
+      background: rgba(59, 130, 246, 0.12);
+      color: #60a5fa;
+      border: 1px dashed rgba(59, 130, 246, 0.38);
     }
 
     /* Overlay & 3D Rotating Card Modal */
@@ -445,7 +541,7 @@
     }
 
     .card-front {
-      background: linear-gradient(155deg, #102a83 0%, #09174d 65%, #07123b 100%);
+      background: linear-gradient(155deg, var(--front-top) 0%, var(--front-mid) 65%, var(--front-bot) 100%);
     }
 
     .card-back {
@@ -804,14 +900,14 @@
     }
   </style>
 </head>
-<body>
+<body class="turn-team1">
 
   <!-- Persistent Top Scoreboard -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="team-panel team1" id="panelTeam1">
         <div class="team-info">
-          <input type="text" id="nameTeam1" class="team-name-input" value="الفريق الأول" aria-label="اسم الفريق الأول" />
+          <div style="display:flex;align-items:center;"><span class="turn-dot"></span><input type="text" id="nameTeam1" class="team-name-input" value="الفريق الأول" aria-label="اسم الفريق الأول" /></div>
           <div class="team-score" id="scoreTeam1">0</div>
         </div>
         <button type="button" class="add-score-btn" id="btnAddTeam1" title="إضافة نقاط السؤال المفتوح للفريق الأول" disabled>
@@ -821,8 +917,10 @@
       </div>
 
       <div class="brand-center">
-        <div class="brand-title">جيبوردي مصر — 3</div>
+        <div class="brand-title">جيبوردي مصر — Round 1</div>
         <div class="toolbar-actions">
+          <span class="turn-pill" id="turnPill">الدور: الفريق الأول</span>
+          <button type="button" class="icon-btn" id="switchTurnBtn" title="تبديل الدور بين الفريقين">⇄ تبديل الدور</button>
           <span class="progress-pill" id="progressPill">0 / 35</span>
           <button type="button" class="icon-btn" id="soundToggleBtn" title="تشغيل أو كتم الصوت">🔊 صوت</button>
           <button type="button" class="icon-btn" id="resetBtn" title="إعادة اللعبة من الأول">↺ لعبة جديدة</button>
@@ -831,7 +929,7 @@
 
       <div class="team-panel team2" id="panelTeam2">
         <div class="team-info">
-          <input type="text" id="nameTeam2" class="team-name-input" value="الفريق التاني" aria-label="اسم الفريق التاني" />
+          <div style="display:flex;align-items:center;"><span class="turn-dot"></span><input type="text" id="nameTeam2" class="team-name-input" value="الفريق التاني" aria-label="اسم الفريق التاني" /></div>
           <div class="team-score" id="scoreTeam2">0</div>
         </div>
         <button type="button" class="add-score-btn" id="btnAddTeam2" title="إضافة نقاط السؤال المفتوح للفريق التاني" disabled>
@@ -857,6 +955,7 @@
         <section class="card-face card-front">
           <div class="card-meta">
             <span class="meta-badge" id="modalCategoryFront"></span>
+            <span class="meta-badge" id="modalTurnFront"></span>
             <span class="meta-badge score-badge" id="modalScoreFront"></span>
           </div>
           <div class="card-body">
@@ -873,6 +972,7 @@
         <section class="card-face card-back">
           <div class="card-meta">
             <span class="meta-badge" id="modalCategoryBack"></span>
+            <span class="meta-badge" id="modalTurnBack"></span>
             <span class="meta-badge score-badge" id="modalScoreBack"></span>
           </div>
           <div class="card-body">
@@ -880,24 +980,11 @@
             <div class="answer-text" id="modalAnswerText"></div>
             <div class="answer-note" id="modalAnswerNote" style="display:none;"></div>
           </div>
-          <div class="card-footer" id="backFooterStep1">
-            <button type="button" class="btn-correct" id="chooseRightBtn">✅ إجابة صح</button>
-            <button type="button" class="btn-wrong" id="chooseWrongBtn">❌ إجابة غلط</button>
+          <div class="card-footer">
+            <button type="button" class="btn-correct" id="answerRightBtn">✅ صح</button>
+            <button type="button" class="btn-wrong" id="answerWrongBtn">❌ غلط</button>
             <button type="button" class="btn-secondary" id="flipBackBtn">↩ رجوع للسؤال</button>
             <button type="button" class="btn-secondary" id="closeNoPointBackBtn">محدش جاوب</button>
-          </div>
-          <div class="card-footer" id="backFooterRight" style="display:none;">
-            <div class="decision-prompt">مين الفريق اللي جاوب صح؟</div>
-            <button type="button" class="btn-team-award t1" id="modalAwardTeam1"></button>
-            <button type="button" class="btn-team-award t2" id="modalAwardTeam2"></button>
-            <button type="button" class="btn-secondary" id="backFromRightBtn">↩ رجوع</button>
-          </div>
-          <div class="card-footer" id="backFooterWrong" style="display:none;">
-            <div class="decision-prompt">مين الفريق اللي جاوب غلط؟ (هيتخصم منه النقط)</div>
-            <button type="button" class="btn-team-deduct" id="modalDeductTeam1"></button>
-            <button type="button" class="btn-team-deduct" id="modalDeductTeam2"></button>
-            <button type="button" class="btn-secondary" id="backFromWrongBtn">↩ رجوع</button>
-            <button type="button" class="btn-secondary" id="closeAfterWrongBtn">إغلاق السؤال</button>
           </div>
         </section>
       </div>
@@ -1245,17 +1332,27 @@
 
     const state = {
       scores: { 1: 0, 2: 0 },
-      answered: {},
+      currentTurn: 1, // 1 = Red, 2 = Blue
+      answered: {}, // key => { team: 0|1|2, result: "none"|"right"|"wrong" }
       activeCard: null,
-      deductedThisCard: { 1: false, 2: false },
       isFlipped: false,
       soundOn: true
     };
 
-    function setBackStep(step) {
-      backFooterStep1.style.display = step === "step1" ? "flex" : "none";
-      backFooterRight.style.display = step === "right" ? "flex" : "none";
-      backFooterWrong.style.display = step === "wrong" ? "flex" : "none";
+    function applyTurnTheme() {
+      document.body.classList.toggle("turn-team1", state.currentTurn === 1);
+      document.body.classList.toggle("turn-team2", state.currentTurn === 2);
+      const tName = getTeamName(state.currentTurn);
+      turnPill.textContent = `الدور: ${tName}`;
+      modalTurnFront.textContent = `دور: ${tName}`;
+      modalTurnBack.textContent = `دور: ${tName}`;
+    }
+
+    function switchTurn(silent = false) {
+      state.currentTurn = state.currentTurn === 1 ? 2 : 1;
+      applyTurnTheme();
+      syncTopScoreboard();
+      if (!silent) showToast(`الدور دلوقتي على ${getTeamName(state.currentTurn)}!`);
     }
 
     // Web Audio API synthesized sound effects
@@ -1346,18 +1443,12 @@
     const flipBackBtn = document.getElementById("flipBackBtn");
     const closeNoPointFrontBtn = document.getElementById("closeNoPointFrontBtn");
     const closeNoPointBackBtn = document.getElementById("closeNoPointBackBtn");
-    const backFooterStep1 = document.getElementById("backFooterStep1");
-    const backFooterRight = document.getElementById("backFooterRight");
-    const backFooterWrong = document.getElementById("backFooterWrong");
-    const chooseRightBtn = document.getElementById("chooseRightBtn");
-    const chooseWrongBtn = document.getElementById("chooseWrongBtn");
-    const backFromRightBtn = document.getElementById("backFromRightBtn");
-    const backFromWrongBtn = document.getElementById("backFromWrongBtn");
-    const closeAfterWrongBtn = document.getElementById("closeAfterWrongBtn");
-    const modalAwardTeam1 = document.getElementById("modalAwardTeam1");
-    const modalAwardTeam2 = document.getElementById("modalAwardTeam2");
-    const modalDeductTeam1 = document.getElementById("modalDeductTeam1");
-    const modalDeductTeam2 = document.getElementById("modalDeductTeam2");
+    const turnPill = document.getElementById("turnPill");
+    const switchTurnBtn = document.getElementById("switchTurnBtn");
+    const modalTurnFront = document.getElementById("modalTurnFront");
+    const modalTurnBack = document.getElementById("modalTurnBack");
+    const answerRightBtn = document.getElementById("answerRightBtn");
+    const answerWrongBtn = document.getElementById("answerWrongBtn");
 
     const resetDialog = document.getElementById("resetDialog");
     const confirmResetBtn = document.getElementById("confirmResetBtn");
@@ -1405,17 +1496,17 @@
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "q-cell";
-          const winner = state.answered[key];
+          const rec = state.answered[key];
 
-          if (winner !== undefined) {
+          if (rec !== undefined) {
             btn.classList.add("answered");
             btn.disabled = true;
-            if (winner === 1) {
-              btn.classList.add("won-team1");
-              btn.innerHTML = `<span class="answered-badge">✓ ${getTeamName(1)}</span>`;
-            } else if (winner === 2) {
-              btn.classList.add("won-team2");
-              btn.innerHTML = `<span class="answered-badge">✓ ${getTeamName(2)}</span>`;
+            if (rec.result === "right") {
+              btn.classList.add(rec.team === 1 ? "won-team1" : "won-team2");
+              btn.innerHTML = `<span class="answered-badge">✓ ${getTeamName(rec.team)}</span>`;
+            } else if (rec.result === "wrong") {
+              btn.classList.add(rec.team === 1 ? "wrong-team1" : "wrong-team2");
+              btn.innerHTML = `<span class="answered-badge">✕ ${getTeamName(rec.team)}</span>`;
             } else {
               btn.innerHTML = `<span class="answered-badge">—</span>`;
             }
@@ -1438,19 +1529,17 @@
       score2El.textContent = state.scores[2];
 
       const hasOpen = Boolean(state.activeCard);
-      btnAdd1.disabled = !hasOpen;
-      btnAdd2.disabled = !hasOpen;
-      val1El.textContent = hasOpen ? state.activeCard.score : "";
-      val2El.textContent = hasOpen ? state.activeCard.score : "";
+      btnAdd1.disabled = !hasOpen || state.currentTurn !== 1;
+      btnAdd2.disabled = !hasOpen || state.currentTurn !== 2;
+      val1El.textContent = hasOpen && state.currentTurn === 1 ? state.activeCard.score : "";
+      val2El.textContent = hasOpen && state.currentTurn === 2 ? state.activeCard.score : "";
 
       if (hasOpen) {
-        modalAwardTeam1.textContent = `+${state.activeCard.score} ${getTeamName(1)}`;
-        modalAwardTeam2.textContent = `+${state.activeCard.score} ${getTeamName(2)}`;
-        modalDeductTeam1.textContent = `-${state.activeCard.score} ${getTeamName(1)}`;
-        modalDeductTeam2.textContent = `-${state.activeCard.score} ${getTeamName(2)}`;
-        modalDeductTeam1.disabled = state.deductedThisCard[1];
-        modalDeductTeam2.disabled = state.deductedThisCard[2];
+        const tName = getTeamName(state.currentTurn);
+        answerRightBtn.textContent = `✅ صح (+${state.activeCard.score} لـ ${tName})`;
+        answerWrongBtn.textContent = `❌ غلط (-${state.activeCard.score} من ${tName})`;
       }
+      applyTurnTheme();
     }
 
     function openQuestion(cat, score) {
@@ -1467,9 +1556,7 @@
         note: qObj.note || "",
         flag: qObj.flag || null
       };
-      state.deductedThisCard = { 1: false, 2: false };
       state.isFlipped = false;
-      setBackStep("step1");
 
       cardFlipper.classList.remove("flipped");
       cardFlipper.style.animation = "none";
@@ -1518,51 +1605,48 @@
       sfxFlipOpen();
     }
 
-    function closeQuestion(awardedTeam = 0) {
+    function resolveQuestion(result = "none") {
       if (!state.activeCard) return;
       const { catId, score } = state.activeCard;
       const key = `${catId}_${score}`;
+      const team = state.currentTurn;
+      const panel = team === 1 ? panel1 : panel2;
 
-      state.answered[key] = awardedTeam;
-
-      if (awardedTeam === 1 || awardedTeam === 2) {
-        state.scores[awardedTeam] += score;
+      if (result === "right") {
+        state.scores[team] += score;
+        state.answered[key] = { team, result: "right" };
         sfxPoint();
-        const panel = awardedTeam === 1 ? panel1 : panel2;
         panel.classList.remove("active-flash");
         void panel.offsetWidth;
         panel.classList.add("active-flash");
         setTimeout(() => panel.classList.remove("active-flash"), 700);
-        showToast(`+${score} نقطة لـ ${getTeamName(awardedTeam)}!`);
+        showToast(`+${score} نقطة لـ ${getTeamName(team)}!`);
+      } else if (result === "wrong") {
+        state.scores[team] -= score;
+        state.answered[key] = { team, result: "wrong" };
+        sfxWrong();
+        panel.classList.remove("wrong-flash");
+        void panel.offsetWidth;
+        panel.classList.add("wrong-flash");
+        setTimeout(() => panel.classList.remove("wrong-flash"), 700);
+        showToast(`-${score} نقطة من ${getTeamName(team)}!`);
       } else {
+        state.answered[key] = { team: 0, result: "none" };
         showToast("اتقفل السؤال.");
       }
 
       state.activeCard = null;
       state.isFlipped = false;
       questionModal.classList.remove("open");
-      syncTopScoreboard();
-      renderBoard();
 
       if (Object.keys(state.answered).length === TOTAL_QUESTIONS) {
+        syncTopScoreboard();
+        renderBoard();
         setTimeout(showWinnerDialog, 450);
+      } else {
+        switchTurn(true);
+        renderBoard();
       }
-    }
-
-    function deductTeam(teamNum) {
-      if (!state.activeCard) return;
-      if (state.deductedThisCard[teamNum]) return;
-      const { score } = state.activeCard;
-      state.scores[teamNum] -= score;
-      state.deductedThisCard[teamNum] = true;
-      sfxWrong();
-      const panel = teamNum === 1 ? panel1 : panel2;
-      panel.classList.remove("wrong-flash");
-      void panel.offsetWidth;
-      panel.classList.add("wrong-flash");
-      setTimeout(() => panel.classList.remove("wrong-flash"), 700);
-      showToast(`-${score} نقطة من ${getTeamName(teamNum)}!`);
-      syncTopScoreboard();
     }
 
     function showWinnerDialog() {
@@ -1599,6 +1683,7 @@
 
     function resetGame() {
       state.scores = { 1: 0, 2: 0 };
+      state.currentTurn = 1;
       state.answered = {};
       state.activeCard = null;
       state.isFlipped = false;
@@ -1612,20 +1697,14 @@
 
     revealAnswerBtn.addEventListener("click", flipToAnswer);
     flipBackBtn.addEventListener("click", flipToQuestion);
-    closeNoPointFrontBtn.addEventListener("click", () => closeQuestion(0));
-    closeNoPointBackBtn.addEventListener("click", () => closeQuestion(0));
+    closeNoPointFrontBtn.addEventListener("click", () => resolveQuestion("none"));
+    closeNoPointBackBtn.addEventListener("click", () => resolveQuestion("none"));
 
-    btnAdd1.addEventListener("click", () => closeQuestion(1));
-    btnAdd2.addEventListener("click", () => closeQuestion(2));
-    chooseRightBtn.addEventListener("click", () => setBackStep("right"));
-    chooseWrongBtn.addEventListener("click", () => setBackStep("wrong"));
-    backFromRightBtn.addEventListener("click", () => setBackStep("step1"));
-    backFromWrongBtn.addEventListener("click", () => setBackStep("step1"));
-    closeAfterWrongBtn.addEventListener("click", () => closeQuestion(0));
-    modalAwardTeam1.addEventListener("click", () => closeQuestion(1));
-    modalAwardTeam2.addEventListener("click", () => closeQuestion(2));
-    modalDeductTeam1.addEventListener("click", () => deductTeam(1));
-    modalDeductTeam2.addEventListener("click", () => deductTeam(2));
+    btnAdd1.addEventListener("click", () => { if (state.currentTurn === 1) resolveQuestion("right"); });
+    btnAdd2.addEventListener("click", () => { if (state.currentTurn === 2) resolveQuestion("right"); });
+    answerRightBtn.addEventListener("click", () => resolveQuestion("right"));
+    answerWrongBtn.addEventListener("click", () => resolveQuestion("wrong"));
+    switchTurnBtn.addEventListener("click", () => switchTurn(false));
 
     name1Input.addEventListener("input", () => {
       syncTopScoreboard();
@@ -1654,7 +1733,7 @@
         if (!state.isFlipped) flipToAnswer();
         else flipToQuestion();
       } else if (e.key === "Escape") {
-        closeQuestion(0);
+        resolveQuestion("none");
       }
     });
 
